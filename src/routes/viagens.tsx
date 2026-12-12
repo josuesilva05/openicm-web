@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { ViagensTable } from '@/components/viagens/viagens-table'
+import { ViagensTable } from '@/features/viagens'
 
-export const Route = createFileRoute('/gopro/files')({
+export const Route = createFileRoute('/viagens')({
   component: ViagensPage,
 })
 

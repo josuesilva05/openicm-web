@@ -47,7 +47,7 @@ export const NAVIGATION: NavigationSection[] = [
         id: 'gopro',
         label: 'Viagens',
         icon: Camera,
-        route: '/gopro/files',
+        route: '/viagens',
       },
       {
         id: 'placas',

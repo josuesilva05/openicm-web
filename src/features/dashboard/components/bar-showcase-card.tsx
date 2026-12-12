@@ -24,7 +24,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { ChannelBarPoint } from "./dashboard-data";
+import type { ChannelBarPoint } from "../data/dashboard-data";
 
 interface BarShowcaseCardProps {
   data: ChannelBarPoint[];

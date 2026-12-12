@@ -1,5 +1,7 @@
+import { useNavigate } from '@tanstack/react-router'
 import {
   ChevronsUpDown,
+  LogOut,
   Monitor,
   Moon,
   Settings,
@@ -22,6 +24,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
+import { useAuth } from '@/features/auth'
 import { useTheme, type Scheme } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 
@@ -68,13 +71,26 @@ function getAvatarColor(name: string): string {
 
 export function UserMenu({
   collapsed = false,
-  name = 'Usuário Rota',
-  email = 'usuario@novarota.com.br',
+  name,
+  email,
   avatar,
 }: UserMenuProps) {
+  const navigate = useNavigate()
+  const { user, signOut } = useAuth()
   const { scheme, setScheme } = useTheme()
-  const initials = getInitials(name)
-  const avatarColor = getAvatarColor(name)
+
+  const displayName =
+    name ?? user?.displayName ?? user?.email?.split('@')[0] ?? 'Usuário Rota'
+  const displayEmail = email ?? user?.email ?? 'usuario@novarota.com.br'
+  const displayAvatar = avatar ?? user?.photoURL ?? undefined
+
+  const initials = getInitials(displayName)
+  const avatarColor = getAvatarColor(displayName)
+
+  async function handleSignOut() {
+    await signOut()
+    navigate({ to: '/auth/sign-in', replace: true })
+  }
 
   const triggerButton = (
     <button
@@ -82,7 +98,7 @@ export function UserMenu({
       className="group relative flex h-12 w-full cursor-pointer items-center rounded-lg px-2 text-left text-sm select-none transition-colors duration-200 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:scale-[0.98] data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
     >
       <Avatar className="h-8 w-8 shrink-0 rounded-lg after:rounded-lg">
-        {avatar && <AvatarImage src={avatar} alt={name} />}
+        {displayAvatar && <AvatarImage src={displayAvatar} alt={displayName} />}
         <AvatarFallback
           className="rounded-lg text-xs font-semibold text-white"
           style={{ backgroundColor: avatarColor }}
@@ -100,9 +116,9 @@ export function UserMenu({
         )}
       >
         <div className="grid flex-1 text-left text-sm leading-tight">
-          <span className="truncate font-medium">{name}</span>
+          <span className="truncate font-medium">{displayName}</span>
           <span className="truncate text-xs text-muted-foreground">
-            {email}
+            {displayEmail}
           </span>
         </div>
 
@@ -117,7 +133,7 @@ export function UserMenu({
         <TooltipTrigger asChild>
           <DropdownMenuTrigger asChild>{triggerButton}</DropdownMenuTrigger>
         </TooltipTrigger>
-        <TooltipContent side="right">{name}</TooltipContent>
+        <TooltipContent side="right">{displayName}</TooltipContent>
       </Tooltip>
 
       <DropdownMenuContent
@@ -129,7 +145,9 @@ export function UserMenu({
         <DropdownMenuLabel className="p-0 font-normal">
           <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
             <Avatar className="h-8 w-8 rounded-lg after:rounded-lg">
-              {avatar && <AvatarImage src={avatar} alt={name} />}
+              {displayAvatar && (
+                <AvatarImage src={displayAvatar} alt={displayName} />
+              )}
               <AvatarFallback
                 className="rounded-lg text-xs font-semibold text-white"
                 style={{ backgroundColor: avatarColor }}
@@ -138,9 +156,9 @@ export function UserMenu({
               </AvatarFallback>
             </Avatar>
             <div className="grid flex-1 text-left text-sm leading-tight">
-              <span className="truncate font-medium">{name}</span>
+              <span className="truncate font-medium">{displayName}</span>
               <span className="truncate text-xs text-muted-foreground">
-                {email}
+                {displayEmail}
               </span>
             </div>
           </div>
@@ -178,6 +196,18 @@ export function UserMenu({
             )
           })}
         </DropdownMenuRadioGroup>
+
+        <DropdownMenuSeparator />
+
+        <DropdownMenuGroup>
+          <DropdownMenuItem
+            className="min-h-9 py-2 text-destructive focus:bg-destructive/10 focus:text-destructive"
+            onSelect={handleSignOut}
+          >
+            <LogOut />
+            Sair
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   )

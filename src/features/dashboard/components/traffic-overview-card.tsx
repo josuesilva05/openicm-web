@@ -24,7 +24,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import type { TrafficPoint } from "./dashboard-data";
+import type { TrafficPoint } from "../data/dashboard-data";
 
 interface TrafficOverviewCardProps {
   data: TrafficPoint[];

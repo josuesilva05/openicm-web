@@ -1,20 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Loader2, RotateCcw, Sparkles } from "lucide-react";
 import { useMemo, useState } from "react";
-import { AdvancedVizRow } from "@/components/dashboard/advanced-viz-row";
-import { BarShowcaseCard } from "@/components/dashboard/bar-showcase-card";
-import { ComposedCard } from "@/components/dashboard/composed-card";
+import { AdvancedVizRow } from "@/features/dashboard/components/advanced-viz-row";
+import { BarShowcaseCard } from "@/features/dashboard/components/bar-showcase-card";
+import { ComposedCard } from "@/features/dashboard/components/composed-card";
 import {
   getChannelBars,
   getComposedSeries,
   getKpiCards,
   getTrafficSeries,
   type PeriodKey,
-} from "@/components/dashboard/dashboard-data";
-import { KpiSparklines } from "@/components/dashboard/kpi-sparklines";
-import { LiveTelemetryCard } from "@/components/dashboard/live-telemetry-card";
-import { PolarGaugeRow } from "@/components/dashboard/polar-gauge-row";
-import { TrafficOverviewCard } from "@/components/dashboard/traffic-overview-card";
+} from "@/features/dashboard/data/dashboard-data";
+import { KpiSparklines } from "@/features/dashboard/components/kpi-sparklines";
+import { LiveTelemetryCard } from "@/features/dashboard/components/live-telemetry-card";
+import { PolarGaugeRow } from "@/features/dashboard/components/polar-gauge-row";
+import { TrafficOverviewCard } from "@/features/dashboard/components/traffic-overview-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";

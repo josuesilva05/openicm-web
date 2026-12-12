@@ -27,7 +27,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { RADAR_DATA, RADAR_METRICS, RING_DATA } from "./dashboard-data";
+import { RADAR_DATA, RADAR_METRICS, RING_DATA } from "../data/dashboard-data";
 
 export function PolarGaugeRow({ revealSignature }: { revealSignature: string }) {
   const [score, setScore] = useState(82);

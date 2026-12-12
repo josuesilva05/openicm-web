@@ -15,7 +15,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import type { ComposedPoint } from "./dashboard-data";
+import type { ComposedPoint } from "../data/dashboard-data";
 
 interface ComposedCardProps {
   data: ComposedPoint[];

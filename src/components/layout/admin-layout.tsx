@@ -86,6 +86,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   }, [])
 
   const isHome = pathname === '/'
+  const isViagens = pathname.startsWith('/viagens')
 
   return (
     <div className="flex min-h-screen w-full bg-sidebar text-sidebar-foreground">
@@ -172,27 +173,31 @@ export function AdminLayout({ children }: AdminLayoutProps) {
             <Button type="button" size="sm">
               <Plus aria-hidden="true" />
               <span className="max-sm:sr-only">
-                {pathname.startsWith('/gopro') ? 'Nova viagem' : 'Novo registro'}
+                {isViagens ? 'Nova viagem' : 'Novo registro'}
               </span>
             </Button>
 
-            <Button
-              type="button"
-              variant="outline"
-              size="icon-sm"
-              aria-label="Mais opções"
-            >
-              <MoreHorizontal aria-hidden="true" />
-            </Button>
+            {!isViagens && (
+              <>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon-sm"
+                  aria-label="Mais opções"
+                >
+                  <MoreHorizontal aria-hidden="true" />
+                </Button>
 
-            <Button
-              type="button"
-              variant="outline"
-              size="icon-sm"
-              aria-label="Notificações"
-            >
-              <Bell aria-hidden="true" />
-            </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon-sm"
+                  aria-label="Notificações"
+                >
+                  <Bell aria-hidden="true" />
+                </Button>
+              </>
+            )}
 
             <div className="lg:hidden">
               <SchemeSwitcher />

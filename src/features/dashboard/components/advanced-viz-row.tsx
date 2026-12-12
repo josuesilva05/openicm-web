@@ -31,7 +31,7 @@ import {
   FUNNEL_DATA,
   getHeatmapColumns,
   SANKEY_DATA,
-} from "./dashboard-data";
+} from "../data/dashboard-data";
 
 export function AdvancedVizRow({
   isLoading,

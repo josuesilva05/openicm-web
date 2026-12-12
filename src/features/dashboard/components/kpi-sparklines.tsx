@@ -15,7 +15,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import type { KpiCardConfig, SparklinePoint } from "./dashboard-data";
+import type { KpiCardConfig, SparklinePoint } from "../data/dashboard-data";
 
 function formatMetricValue(val: number, unit: string): string {
   if (unit === "%") {
