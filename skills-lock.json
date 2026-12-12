@@ -1,0 +1,54 @@
+{
+  "skills": {
+    "bklit-ui": {
+      "commit": "a53bb0e67019881c1a45f5189eeb6f55e98aa23c",
+      "computedHash": "8095ab53f903500de02ec8d32a0a4979195237b51e93751ee7f277b6c8d84e87",
+      "skillPath": "skills/bklit-ui/SKILL.md",
+      "source": "bklit/bklit-ui",
+      "sourceType": "github"
+    },
+    "bklit-ui-design": {
+      "commit": "a53bb0e67019881c1a45f5189eeb6f55e98aa23c",
+      "computedHash": "b5f53bd16d6bfc86bd66b432c3b2fc13edfdcabaf179ee7d3c4546928d1f1d74",
+      "skillPath": "skills/bklit-ui-design/SKILL.md",
+      "source": "bklit/bklit-ui",
+      "sourceType": "github"
+    },
+    "bklit-ui-migrate": {
+      "commit": "a53bb0e67019881c1a45f5189eeb6f55e98aa23c",
+      "computedHash": "98aa7fd1fe4b39bf4ce48a2370c28661b3a88b27ad63af18b847b66b34763e60",
+      "skillPath": "skills/bklit-ui-migrate/SKILL.md",
+      "source": "bklit/bklit-ui",
+      "sourceType": "github"
+    },
+    "bklit-ui-vocabulary": {
+      "commit": "a53bb0e67019881c1a45f5189eeb6f55e98aa23c",
+      "computedHash": "0f68f419e6a974932327d955e4596b62420afc3c44498c24e259eaa93c119a34",
+      "skillPath": "skills/bklit-ui-vocabulary/SKILL.md",
+      "source": "bklit/bklit-ui",
+      "sourceType": "github"
+    },
+    "reui": {
+      "commit": "34c839ca20c576c99b1eb16739509431f1e5e1aa",
+      "computedHash": "658ecdbcd4ab8e49d9311d6a1ca0c9b6744b2475c22260dfa7647ed3116f714c",
+      "skillPath": "skills/reui/SKILL.md",
+      "source": "keenthemes/reui",
+      "sourceType": "github"
+    },
+    "shadcn": {
+      "commit": "c666d3cf934de461faf5ebfb24717cf06ab3bbd5",
+      "computedHash": "837ecde5b9364a0fd9b8c422c00476e7b3e962d94d6380d6a203d5b6913463ed",
+      "skillPath": "skills/shadcn/SKILL.md",
+      "source": "shadcn-ui/ui",
+      "sourceType": "github"
+    },
+    "ui-taste": {
+      "computedHash": "85da37a788dc4b5b63411e5681403d930b1077604a20497739fa05c8d21f01fc",
+      "source": "uizze.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://uizze.sh/",
+      "wellKnownDigest": "sha256:f26d607ceb3f3a6fa8c98f8dbcb2b1aeb0392de1953e826bb8893d9e49983bf9"
+    }
+  },
+  "version": 2
+}
