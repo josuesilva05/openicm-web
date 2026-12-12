@@ -76,6 +76,7 @@ interface BrushInteractionProps {
   startMargin: BrushMargin;
   moveMode: BrushMoveMode;
   selectedBoxStyle: React.SVGProps<SVGRectElement>;
+  disableSelect?: boolean;
   onChange: (bounds: Bounds | null) => void;
   onBrushEnd: (bounds: Bounds | null) => void;
 }
@@ -118,6 +119,7 @@ const ChartBrushInteraction = memo(function ChartBrushInteraction({
   startMargin,
   moveMode,
   selectedBoxStyle,
+  disableSelect = false,
   onChange,
   onBrushEnd,
 }: BrushInteractionProps) {
@@ -324,9 +326,9 @@ const ChartBrushInteraction = memo(function ChartBrushInteraction({
           y: 0,
           width,
           height,
-          onDoubleClick: handleOverlayDoubleClick,
-          onPointerDown: handleOverlayPointerDown,
-          style: { cursor: "crosshair" },
+          onDoubleClick: disableSelect ? undefined : handleOverlayDoubleClick,
+          onPointerDown: disableSelect ? undefined : handleOverlayPointerDown,
+          style: { cursor: disableSelect ? "pointer" : "crosshair" },
         }}
       />
       {brushingType === "move" ? (
@@ -406,6 +408,8 @@ export interface ChartBrushProps {
   fadeOuterEdges?: boolean;
   /** Optional pattern overlay inside the brush selection window. */
   selectionPattern?: ChartBrushSelectionPattern;
+  /** Disable drawing a brand-new selection by dragging on the background track. */
+  disableSelect?: boolean;
 }
 
 interface ChartBrushInnerProps extends ChartBrushTrackOverlayStyle {
@@ -413,6 +417,7 @@ interface ChartBrushInnerProps extends ChartBrushTrackOverlayStyle {
   selectedBoxStyle?: ChartBrushProps["selectedBoxStyle"];
   initialSelection?: ChartBrushProps["initialSelection"];
   useWindowMoveEvents?: ChartBrushProps["useWindowMoveEvents"];
+  disableSelect?: boolean;
   xScale: ReturnType<typeof useChartStable>["xScale"];
   innerWidth: number;
   innerHeight: number;
@@ -475,6 +480,7 @@ const ChartBrushInner = memo(function ChartBrushInner({
   blurPx,
   fadeOuterEdges,
   selectionPattern,
+  disableSelect,
 }: ChartBrushInnerProps) {
   const initialBrushPosition = useMemo(() => {
     if (!initialSelection || innerWidth <= 0 || innerHeight <= 0) {
@@ -568,6 +574,7 @@ const ChartBrushInner = memo(function ChartBrushInner({
       />
       <ChartBrushInteraction
         brushDirection={brushDirection}
+        disableSelect={disableSelect}
         handleSize={8}
         height={innerHeight}
         initialBrushPosition={initialBrushPosition}
@@ -594,6 +601,7 @@ export function ChartBrush({
   blurPx,
   fadeOuterEdges,
   selectionPattern,
+  disableSelect,
 }: ChartBrushProps) {
   const { xScale, innerWidth, innerHeight, margin, isLoaded } =
     useChartStable();
@@ -652,6 +660,7 @@ export function ChartBrush({
     <ChartBrushInner
       blurPx={blurPx}
       brushDirection={brushDirection}
+      disableSelect={disableSelect}
       fadeOuterEdges={fadeOuterEdges}
       initialSelection={initialSelection}
       innerHeight={innerHeight}

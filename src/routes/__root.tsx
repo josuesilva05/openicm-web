@@ -6,11 +6,12 @@ import {
   useRouterState,
 } from '@tanstack/react-router'
 import type { QueryClient } from '@tanstack/react-query'
+import { Toaster } from 'sonner'
 import { AdminLayout } from '@/components/layout/admin-layout'
 import { Spinner } from '@/components/ui/spinner'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { AuthProvider, useAuth } from '@/features/auth'
-import { ThemeProvider } from '@/lib/theme'
+import { ThemeProvider, useTheme } from '@/lib/theme'
 
 interface RouterContext {
   queryClient: QueryClient
@@ -54,12 +55,25 @@ function AppShell() {
   )
 }
 
+function ThemedToaster() {
+  const { scheme } = useTheme()
+  return (
+    <Toaster
+      theme={scheme}
+      position="bottom-right"
+      richColors
+      closeButton
+    />
+  )
+}
+
 function RootLayout() {
   return (
     <ThemeProvider>
       <AuthProvider>
         <TooltipProvider>
           <AppShell />
+          <ThemedToaster />
         </TooltipProvider>
       </AuthProvider>
     </ThemeProvider>

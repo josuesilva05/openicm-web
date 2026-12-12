@@ -1,6 +1,7 @@
 'use no memo'
 
 import { useMemo, useState } from 'react'
+import { Link } from '@tanstack/react-router'
 import {
   useTable,
   type ColumnDef,
@@ -187,12 +188,13 @@ export function ViagensTable() {
             <IconTile variant="elevated" size="xs" aria-hidden="true">
               <Camera />
             </IconTile>
-            <button
-              type="button"
-              className="cursor-pointer font-mono text-xs font-medium text-foreground underline-offset-2 transition-colors hover:text-primary hover:underline tabular-nums"
+            <Link
+              to="/viagens/$tripId"
+              params={{ tripId: String(row.original.id) }}
+              className="font-mono text-xs font-medium text-foreground underline-offset-2 transition-colors hover:text-primary hover:underline tabular-nums"
             >
               #{row.original.id}
-            </button>
+            </Link>
           </div>
         ),
         footer: () => (
@@ -399,9 +401,14 @@ export function ViagensTable() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-44">
-              <DropdownMenuItem>
-                <Eye />
-                Detalhes
+              <DropdownMenuItem asChild>
+                <Link
+                  to="/viagens/$tripId"
+                  params={{ tripId: String(row.original.id) }}
+                >
+                  <Eye />
+                  Detalhes
+                </Link>
               </DropdownMenuItem>
               <DropdownMenuItem>
                 <SquareDashedMousePointer />
@@ -580,7 +587,7 @@ export function ViagensTable() {
                     <ListFilter data-icon="inline-start" />
                     <span className="max-sm:sr-only">Filtrar</span>
                     {selectedDealerships.length > 0 && (
-                      <Badge variant="secondary" size="xs">
+                      <Badge variant="secondary">
                         {selectedDealerships.length}
                       </Badge>
                     )}

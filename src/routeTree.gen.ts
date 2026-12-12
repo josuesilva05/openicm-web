@@ -10,15 +10,17 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ViagensRouteImport } from './routes/viagens'
+import { Route as ViagensRouteRouteImport } from './routes/viagens/route'
 import { Route as AuthSignInRouteImport } from './routes/auth/sign-in'
+import { Route as ViagensIndexRouteImport } from './routes/viagens/index'
+import { Route as ViagensTripIdRouteImport } from './routes/viagens/$tripId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ViagensRoute = ViagensRouteImport.update({
+const ViagensRouteRoute = ViagensRouteRouteImport.update({
   id: '/viagens',
   path: '/viagens',
   getParentRoute: () => rootRouteImport,
@@ -28,34 +30,56 @@ const AuthSignInRoute = AuthSignInRouteImport.update({
   path: '/auth/sign-in',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ViagensIndexRoute = ViagensIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ViagensRouteRoute,
+} as any)
+const ViagensTripIdRoute = ViagensTripIdRouteImport.update({
+  id: '/$tripId',
+  path: '/$tripId',
+  getParentRoute: () => ViagensRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/viagens': typeof ViagensRoute
+  '/viagens': typeof ViagensRouteRouteWithChildren
   '/auth/sign-in': typeof AuthSignInRoute
+  '/viagens/$tripId': typeof ViagensTripIdRoute
+  '/viagens/': typeof ViagensIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/viagens': typeof ViagensRoute
   '/auth/sign-in': typeof AuthSignInRoute
+  '/viagens/$tripId': typeof ViagensTripIdRoute
+  '/viagens': typeof ViagensIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/viagens': typeof ViagensRoute
+  '/viagens': typeof ViagensRouteRouteWithChildren
   '/auth/sign-in': typeof AuthSignInRoute
+  '/viagens/$tripId': typeof ViagensTripIdRoute
+  '/viagens/': typeof ViagensIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/viagens' | '/auth/sign-in'
+  fullPaths:
+    '/' | '/viagens' | '/auth/sign-in' | '/viagens/$tripId' | '/viagens/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/viagens' | '/auth/sign-in'
-  id: '__root__' | '/' | '/viagens' | '/auth/sign-in'
+  to: '/' | '/auth/sign-in' | '/viagens/$tripId' | '/viagens'
+  id:
+    | '__root__'
+    | '/'
+    | '/viagens'
+    | '/auth/sign-in'
+    | '/viagens/$tripId'
+    | '/viagens/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  ViagensRoute: typeof ViagensRoute
+  ViagensRouteRoute: typeof ViagensRouteRouteWithChildren
   AuthSignInRoute: typeof AuthSignInRoute
 }
 
@@ -72,7 +96,7 @@ declare module '@tanstack/react-router' {
       id: '/viagens'
       path: '/viagens'
       fullPath: '/viagens'
-      preLoaderRoute: typeof ViagensRouteImport
+      preLoaderRoute: typeof ViagensRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth/sign-in': {
@@ -82,12 +106,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSignInRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/viagens/': {
+      id: '/viagens/'
+      path: '/'
+      fullPath: '/viagens/'
+      preLoaderRoute: typeof ViagensIndexRouteImport
+      parentRoute: typeof ViagensRouteRoute
+    }
+    '/viagens/$tripId': {
+      id: '/viagens/$tripId'
+      path: '/$tripId'
+      fullPath: '/viagens/$tripId'
+      preLoaderRoute: typeof ViagensTripIdRouteImport
+      parentRoute: typeof ViagensRouteRoute
+    }
   }
 }
 
+interface ViagensRouteRouteChildren {
+  ViagensTripIdRoute: typeof ViagensTripIdRoute
+  ViagensIndexRoute: typeof ViagensIndexRoute
+}
+
+const ViagensRouteRouteChildren: ViagensRouteRouteChildren = {
+  ViagensTripIdRoute: ViagensTripIdRoute,
+  ViagensIndexRoute: ViagensIndexRoute,
+}
+
+const ViagensRouteRouteWithChildren = ViagensRouteRoute._addFileChildren(
+  ViagensRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  ViagensRoute: ViagensRoute,
+  ViagensRouteRoute: ViagensRouteRouteWithChildren,
   AuthSignInRoute: AuthSignInRoute,
 }
 export const routeTree = rootRouteImport

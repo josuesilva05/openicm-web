@@ -87,6 +87,8 @@ export function AdminLayout({ children }: AdminLayoutProps) {
 
   const isHome = pathname === '/'
   const isViagens = pathname.startsWith('/viagens')
+  const tripDetailMatch = pathname.match(/^\/viagens\/(\d+)/)
+  const tripDetailId = tripDetailMatch?.[1] ?? null
 
   return (
     <div className="flex min-h-screen w-full bg-sidebar text-sidebar-foreground">
@@ -158,24 +160,47 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                     aria-hidden="true"
                     className="size-3.5 shrink-0 text-muted-foreground"
                   />
-                  <span
-                    aria-current="page"
-                    className="truncate font-medium text-foreground"
-                  >
-                    {currentRouteMeta.label}
-                  </span>
+                  {tripDetailId ? (
+                    <>
+                      <Link
+                        to="/viagens"
+                        className="text-muted-foreground transition-colors hover:text-foreground"
+                      >
+                        {currentRouteMeta.label}
+                      </Link>
+                      <ChevronRight
+                        aria-hidden="true"
+                        className="size-3.5 shrink-0 text-muted-foreground"
+                      />
+                      <span
+                        aria-current="page"
+                        className="truncate font-medium text-foreground tabular-nums"
+                      >
+                        Viagem #{tripDetailId}
+                      </span>
+                    </>
+                  ) : (
+                    <span
+                      aria-current="page"
+                      className="truncate font-medium text-foreground"
+                    >
+                      {currentRouteMeta.label}
+                    </span>
+                  )}
                 </>
               )}
             </nav>
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5">
-            <Button type="button" size="sm">
-              <Plus aria-hidden="true" />
-              <span className="max-sm:sr-only">
-                {isViagens ? 'Nova viagem' : 'Novo registro'}
-              </span>
-            </Button>
+            {!tripDetailId && (
+              <Button type="button" size="sm">
+                <Plus aria-hidden="true" />
+                <span className="max-sm:sr-only">
+                  {isViagens ? 'Nova viagem' : 'Novo registro'}
+                </span>
+              </Button>
+            )}
 
             {!isViagens && (
               <>

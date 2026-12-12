@@ -149,7 +149,7 @@
   --chart-line-secondary: var(--chart-2);
   --chart-crosshair: oklch(0.4 0.1828 274.34);
   --chart-grid: oklch(0.9 0 0);
-  --chart-brush-border: var(--chart-grid);
+  --chart-brush-border: var(--chart-1);
   --chart-tooltip-background: var(--popover);
   --chart-tooltip-foreground: var(--popover-foreground);
   --chart-tooltip-muted: var(--muted-foreground);
@@ -225,7 +225,7 @@
   --chart-foreground-muted: oklch(0.65 0.01 260);
   --chart-crosshair: oklch(0.45 0 0);
   --chart-grid: oklch(0.25 0 0);
-  --chart-brush-border: var(--chart-grid);
+  --chart-brush-border: var(--chart-2);
   --chart-marker-background: oklch(0.25 0.01 260);
   --chart-marker-border: oklch(0.4 0.01 260);
   --chart-marker-foreground: oklch(0.9 0 0);
@@ -270,4 +270,51 @@
   #root {
     min-height: 100vh;
   }
+}
+
+.trip-map-popup .maplibregl-popup-content {
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 0;
+  box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.35);
+  overflow: hidden;
+  font-family: var(--font-sans);
+}
+
+.trip-map-popup .maplibregl-popup-close-button {
+  color: var(--muted-foreground);
+  font-size: 16px;
+  line-height: 1;
+  width: 24px;
+  height: 24px;
+  top: 8px;
+  right: 8px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 150ms, color 150ms;
+}
+
+.trip-map-popup .maplibregl-popup-close-button:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.trip-map-popup.maplibregl-popup-anchor-top .maplibregl-popup-tip {
+  border-bottom-color: var(--popover);
+}
+
+.trip-map-popup.maplibregl-popup-anchor-bottom .maplibregl-popup-tip {
+  border-top-color: var(--popover);
+}
+
+.trip-map-popup.maplibregl-popup-anchor-left .maplibregl-popup-tip {
+  border-right-color: var(--popover);
+}
+
+.trip-map-popup.maplibregl-popup-anchor-right .maplibregl-popup-tip {
+  border-left-color: var(--popover);
 }
