@@ -581,7 +581,7 @@ export function ViagensTable() {
         >
           {/* Toolbar */}
           <div className="flex items-center gap-2 px-(--frame-panel-header-px) py-(--frame-panel-header-py)">
-            <InputGroup className="min-w-0 flex-1 sm:max-w-72">
+            <InputGroup className="min-w-0 flex-1 sm:max-w-sm">
               <InputGroupAddon align="inline-start">
                 <Search aria-hidden="true" />
               </InputGroupAddon>
