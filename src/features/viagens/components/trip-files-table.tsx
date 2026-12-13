@@ -12,6 +12,7 @@ import {
   Copy,
   FileVideo,
   RefreshCw,
+  Upload,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge, type BadgeProps } from '@/components/reui/badge'
@@ -47,6 +48,7 @@ import { getApiErrorMessage } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { useRetryUploadFile, useTripFiles } from '../hooks/use-trip-details'
 import type { UploadGoproFile } from '../types'
+import { UploadTripFilesDialog } from './upload-trip-files-dialog'
 
 const dateTimeFormatter = new Intl.DateTimeFormat('pt-BR', {
   day: '2-digit',
@@ -120,6 +122,7 @@ export function TripFilesTable({ tripId }: TripFilesTableProps) {
   })
 
   const retryMutation = useRetryUploadFile(tripId)
+  const [uploadOpen, setUploadOpen] = useState(false)
   const [copiedId, setCopiedId] = useState<number | null>(null)
   const copyTimerRef = useRef<number | null>(null)
 
@@ -357,19 +360,30 @@ export function TripFilesTable({ tripId }: TripFilesTableProps) {
           </FrameDescription>
         </div>
 
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => refetch()}
-          disabled={isFetching}
-        >
-          <RefreshCw
-            data-icon="inline-start"
-            className={cn(isFetching && 'animate-spin')}
-          />
-          <span className="max-sm:sr-only">Atualizar</span>
-        </Button>
+        <div className="flex shrink-0 items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => refetch()}
+            disabled={isFetching}
+          >
+            <RefreshCw
+              data-icon="inline-start"
+              className={cn(isFetching && 'animate-spin')}
+            />
+            <span className="max-sm:sr-only">Atualizar</span>
+          </Button>
+
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => setUploadOpen(true)}
+          >
+            <Upload data-icon="inline-start" />
+            <span className="max-sm:sr-only">Fazer upload</span>
+          </Button>
+        </div>
       </FrameHeader>
 
       <FramePanel className="p-0">
@@ -423,6 +437,12 @@ export function TripFilesTable({ tripId }: TripFilesTableProps) {
           </FrameFooter>
         </DataGrid>
       </FramePanel>
+
+      <UploadTripFilesDialog
+        tripId={tripId}
+        open={uploadOpen}
+        onOpenChange={setUploadOpen}
+      />
     </Frame>
   )
 }
