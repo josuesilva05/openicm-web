@@ -25,10 +25,29 @@ export interface TripGoPro {
   timestamp: string
   starting_city: string
   ending_city: string
+  serial?: string | null
   created_at: string
   updated_at: string
   dealership: Dealership | null
 }
+
+export interface CreateTripPayload {
+  timestamp: string
+  starting_city: string
+  ending_city: string
+  serial: string
+  dealership: { id: number }
+}
+
+export interface UpdateTripPayload {
+  timestamp?: string
+  starting_city?: string
+  ending_city?: string
+  serial?: string
+  dealership?: { id: number }
+}
+
+export type DealershipsResponse = PaginatedResponse<Dealership>
 
 export type TripGoProMeta = PaginationMeta
 export type TripGoProLinks = PaginationLinks
@@ -50,6 +69,10 @@ export interface TripIcmSegment {
   panelas_count?: number
   remendos_count?: number
   trincas_count?: number
+}
+
+export interface IcmSegmentDetails extends TripIcmSegment {
+  frames_id?: number[]
 }
 
 export interface TripIcmDetailSegment {

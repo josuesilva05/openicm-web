@@ -541,7 +541,7 @@ const ChartTooltipInner = memo(function ChartTooltipInner({
         >
           <g transform={`translate(${margin.left},${margin.top})`}>
             <TooltipIndicator
-              animate={!discreteInteraction}
+              animate
               bottom={indicatorBottom}
               colorEdge={indicatorColor}
               colorEnd={indicatorEndColor}
@@ -771,9 +771,7 @@ function DatePillTrackerInner({
       : resolveDatePillVelocity(velocity)
   );
 
-  if (!discreteInteraction) {
-    animatedX.set(xWithMargin);
-  }
+  animatedX.set(xWithMargin);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: we need to jump the animatedX when the visible prop changes
   useEffect(() => {
@@ -784,7 +782,7 @@ function DatePillTrackerInner({
     <m.div
       className="pointer-events-none absolute z-50 w-max"
       style={{
-        left: discreteInteraction ? xWithMargin : animatedX,
+        left: animatedX,
         transform: "translateX(-50%)",
         bottom: 4,
       }}

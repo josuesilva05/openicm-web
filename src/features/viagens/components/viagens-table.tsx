@@ -73,6 +73,8 @@ import { getApiErrorMessage } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { useTrips } from '../hooks/use-trips'
 import type { TripGoPro } from '../types'
+import { DeleteTripDialog } from './delete-trip-dialog'
+import { EditTripDialog } from './edit-trip-dialog'
 
 const dateTimeFormatter = new Intl.DateTimeFormat('pt-BR', {
   day: '2-digit',
@@ -124,9 +126,11 @@ export function ViagensTable() {
   const [search, setSearch] = useState('')
   const [selectedDealerships, setSelectedDealerships] = useState<string[]>([])
   const [sorting, setSorting] = useState<SortingState>(DEFAULT_SORTING)
+  const [editingTrip, setEditingTrip] = useState<TripGoPro | null>(null)
+  const [deletingTrip, setDeletingTrip] = useState<TripGoPro | null>(null)
   const [pagination, setPagination] = useState<PaginationState>({
     pageIndex: 0,
-    pageSize: 10,
+    pageSize: 15,
   })
 
   const { data, isLoading, isFetching, isError, error, refetch } = useTrips({
@@ -410,16 +414,26 @@ export function ViagensTable() {
                   Detalhes
                 </Link>
               </DropdownMenuItem>
-              <DropdownMenuItem>
-                <SquareDashedMousePointer />
-                Anotações
+              <DropdownMenuItem asChild>
+                <Link
+                  to="/viagens/$tripId/anotacoes"
+                  params={{ tripId: String(row.original.id) }}
+                >
+                  <SquareDashedMousePointer />
+                  Anotações
+                </Link>
               </DropdownMenuItem>
-              <DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={() => setEditingTrip(row.original)}
+              >
                 <Pencil />
                 Editar
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem variant="destructive">
+              <DropdownMenuItem
+                variant="destructive"
+                onSelect={() => setDeletingTrip(row.original)}
+              >
                 <Trash2 />
                 Excluir
               </DropdownMenuItem>
@@ -659,12 +673,28 @@ export function ViagensTable() {
           {/* Pagination Footer */}
           <FrameFooter>
             <DataGridPagination
-              sizes={[5, 10, 20, 50]}
+              sizes={[5, 10, 15, 20, 50]}
               info={`${totalItems} ${totalItems === 1 ? 'viagem' : 'viagens'} · Página ${currentPage} de ${totalPages}`}
             />
           </FrameFooter>
         </DataGrid>
       </FramePanel>
+
+      <EditTripDialog
+        trip={editingTrip}
+        open={editingTrip !== null}
+        onOpenChange={(open) => {
+          if (!open) setEditingTrip(null)
+        }}
+      />
+
+      <DeleteTripDialog
+        trip={deletingTrip}
+        open={deletingTrip !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeletingTrip(null)
+        }}
+      />
     </Frame>
   )
 }

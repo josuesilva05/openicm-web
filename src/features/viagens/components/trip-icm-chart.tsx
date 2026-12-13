@@ -13,7 +13,7 @@ import {
   type ChartBrushSelection,
 } from '@/components/charts/chart-brush'
 import { Grid } from '@/components/charts/grid'
-import { ChartTooltip } from '@/components/charts/tooltip'
+import { ChartTooltip, TooltipHeader } from '@/components/charts/tooltip'
 import { XAxis } from '@/components/charts/x-axis'
 import { YAxis } from '@/components/charts/y-axis'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -29,8 +29,13 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { getApiErrorMessage } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import type { TripIcmSegment } from '../types'
+import {
+  SegmentImagesDialog,
+  type SelectedIcmSegment,
+} from './segment-images-dialog'
 
 interface TripIcmChartProps {
+  tripId: number
   segments: TripIcmSegment[]
   isLoading: boolean
   isError: boolean
@@ -137,6 +142,7 @@ const METRIC_META: Record<MetricKey, { label: string; stroke: string }> = {
 }
 
 interface ChartDatum extends Record<string, unknown> {
+  id: number
   date: Date
   index: number
   label: string
@@ -159,6 +165,7 @@ function indexToDate(index: number): Date {
 }
 
 export function TripIcmChart({
+  tripId,
   segments,
   isLoading,
   isError,
@@ -173,8 +180,12 @@ export function TripIcmChart({
   const [brushKey, setBrushKey] = useState(0)
   const [presetInitialSelection, setPresetInitialSelection] =
     useState<ChartBrushSelection | null>(null)
+  const [selectedSegment, setSelectedSegment] =
+    useState<SelectedIcmSegment | null>(null)
   const brushContainerRef = useRef<HTMLDivElement | null>(null)
   const brushPointerDownXRef = useRef<number | null>(null)
+  const chartContainerRef = useRef<HTMLDivElement | null>(null)
+  const chartPointerDownRef = useRef<{ x: number; y: number } | null>(null)
 
   const counts = useMemo(() => {
     const result: Record<ConditionKey, number> = {
@@ -194,6 +205,7 @@ export function TripIcmChart({
       const icm = Number((segment.icm ?? 0).toFixed(1))
       const condition = getCondition(icm)
       return {
+        id: segment.id,
         date: indexToDate(index),
         index,
         label: getSegmentLabel(segment, useRoadKm),
@@ -495,7 +507,64 @@ export function TripIcmChart({
             </div>
 
             {/* Main Continuous Area/Line Profile */}
-            <div className="h-80 w-full">
+            <div
+              ref={chartContainerRef}
+              className="h-80 w-full cursor-pointer"
+              onPointerDown={(e) => {
+                chartPointerDownRef.current = { x: e.clientX, y: e.clientY }
+              }}
+              onPointerUp={(e) => {
+                const start = chartPointerDownRef.current
+                chartPointerDownRef.current = null
+                if (!start || chartData.length === 0) return
+                // Ignore drags
+                if (
+                  Math.abs(e.clientX - start.x) > 6 ||
+                  Math.abs(e.clientY - start.y) > 6
+                ) {
+                  return
+                }
+                const el = chartContainerRef.current
+                if (!el) return
+                const rect = el.getBoundingClientRect()
+                const plotLeft = rect.left + 42
+                const plotRight = rect.right - 20
+                const plotTop = rect.top + 16
+                const plotBottom = rect.bottom - 40
+                if (
+                  e.clientX < plotLeft ||
+                  e.clientX > plotRight ||
+                  e.clientY < plotTop ||
+                  e.clientY > plotBottom
+                ) {
+                  return
+                }
+                const plotWidth = Math.max(1, plotRight - plotLeft)
+                const ratio = (e.clientX - plotLeft) / plotWidth
+                const clickedIdx = Math.max(
+                  rangeStart,
+                  Math.min(
+                    rangeEnd,
+                    rangeStart + Math.round(ratio * (rangeEnd - rangeStart))
+                  )
+                )
+                const seg = chartData[clickedIdx]
+                if (seg) {
+                  const style = CONDITION_STYLES[seg.condition]
+                  setSelectedSegment({
+                    id: seg.id,
+                    segmentIndex: seg.segmentIndex,
+                    label: seg.label,
+                    icm: seg.icm,
+                    ip: seg.ip,
+                    ic: seg.ic,
+                    condition: seg.condition,
+                    conditionDotClass: style.dotClass,
+                    conditionPillClass: style.pillClass,
+                  })
+                }
+              }}
+            >
               <AreaChart
                 data={chartData}
                 xDomain={xDomain}
@@ -503,7 +572,7 @@ export function TripIcmChart({
                 revealSignature={metric}
                 aspectRatio="auto"
                 className="h-full w-full"
-                margin={{ top: 16, right: 16, bottom: 32, left: 42 }}
+                margin={{ top: 16, right: 20, bottom: 40, left: 42 }}
               >
                 <Grid
                   horizontal
@@ -530,12 +599,13 @@ export function TripIcmChart({
                 />
                 <YAxis numTicks={5} formatLargeNumbers={false} />
                 <XAxis
-                  numTicks={{ base: 5, sm: 8, lg: 12 }}
+                  numTicks={{ base: 4, sm: 6, lg: 8 }}
                   labels={xLabels}
                   tickMode="data"
+                  tickerHalfWidth={46}
                 />
                 <ChartTooltip
-                  showDatePill={false}
+                  dateLabels={xLabels}
                   dotColor={(point) =>
                     metric === 'icm'
                       ? String(point.conditionColor ?? activeStroke)
@@ -545,61 +615,80 @@ export function TripIcmChart({
                     const row = point as ChartDatum | undefined
                     if (!row) return null
                     return (
-                      <div className="flex min-w-48 flex-col gap-1.5 text-xs">
-                        <div className="flex items-center justify-between gap-3 border-b pb-1.5 font-medium text-foreground">
+                      <div className="min-w-52">
+                        <TooltipHeader className="flex items-center justify-between gap-4">
                           <span className="truncate">{row.label}</span>
-                          <span className="shrink-0 text-muted-foreground tabular-nums">
+                          <span className="shrink-0 font-normal text-chart-tooltip-muted text-xs tabular-nums">
                             #{row.segmentIndex}
                           </span>
-                        </div>
-                        <div className="flex items-center justify-between gap-3">
-                          <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                        </TooltipHeader>
+                        <div className="space-y-2 px-3.5 py-3 text-sm">
+                          <div className="flex items-center justify-between gap-6">
+                            <span className="flex min-w-0 items-center gap-2">
+                              <span
+                                className="size-2 shrink-0 rounded-full"
+                                style={{ backgroundColor: row.conditionColor }}
+                              />
+                              <span className="truncate text-chart-tooltip-muted">
+                                ICM ({row.condition})
+                              </span>
+                            </span>
                             <span
-                              className="size-2 rounded-full"
-                              style={{ backgroundColor: row.conditionColor }}
-                            />
-                            ICM ({row.condition})
-                          </span>
-                          <span
-                            className={cn(
-                              'font-mono tabular-nums',
-                              metric === 'icm'
-                                ? 'font-semibold text-foreground'
-                                : 'text-muted-foreground'
-                            )}
-                          >
-                            {row.icm.toFixed(1)}
-                          </span>
+                              className={cn(
+                                'text-right font-mono tabular-nums',
+                                metric === 'icm'
+                                  ? 'font-medium text-chart-tooltip-foreground'
+                                  : 'text-chart-tooltip-muted'
+                              )}
+                            >
+                              {row.icm.toFixed(1)}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between gap-6">
+                            <span className="flex min-w-0 items-center gap-2">
+                              <span
+                                className="size-2 shrink-0 rounded-full"
+                                style={{ backgroundColor: METRIC_META.ip.stroke }}
+                              />
+                              <span className="truncate text-chart-tooltip-muted">
+                                IP (Pavimento)
+                              </span>
+                            </span>
+                            <span
+                              className={cn(
+                                'text-right font-mono tabular-nums',
+                                metric === 'ip'
+                                  ? 'font-medium text-chart-tooltip-foreground'
+                                  : 'text-chart-tooltip-muted'
+                              )}
+                            >
+                              {row.ip.toFixed(1)}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between gap-6">
+                            <span className="flex min-w-0 items-center gap-2">
+                              <span
+                                className="size-2 shrink-0 rounded-full"
+                                style={{ backgroundColor: METRIC_META.ic.stroke }}
+                              />
+                              <span className="truncate text-chart-tooltip-muted">
+                                IC (Conservação)
+                              </span>
+                            </span>
+                            <span
+                              className={cn(
+                                'text-right font-mono tabular-nums',
+                                metric === 'ic'
+                                  ? 'font-medium text-chart-tooltip-foreground'
+                                  : 'text-chart-tooltip-muted'
+                              )}
+                            >
+                              {row.ic.toFixed(1)}
+                            </span>
+                          </div>
                         </div>
-                        <div className="flex items-center justify-between gap-3">
-                          <span className="text-muted-foreground">
-                            IP (Pavimento)
-                          </span>
-                          <span
-                            className={cn(
-                              'font-mono tabular-nums',
-                              metric === 'ip'
-                                ? 'font-semibold text-foreground'
-                                : 'text-muted-foreground'
-                            )}
-                          >
-                            {row.ip.toFixed(1)}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between gap-3">
-                          <span className="text-muted-foreground">
-                            IC (Conservação)
-                          </span>
-                          <span
-                            className={cn(
-                              'font-mono tabular-nums',
-                              metric === 'ic'
-                                ? 'font-semibold text-foreground'
-                                : 'text-muted-foreground'
-                            )}
-                          >
-                            {row.ic.toFixed(1)}
-                          </span>
+                        <div className="border-t px-3.5 py-2 text-[11px] text-chart-tooltip-muted">
+                          Clique no ponto para ver imagens e ações
                         </div>
                       </div>
                     )
@@ -750,6 +839,15 @@ export function TripIcmChart({
           </>
         )}
       </CardContent>
+
+      <SegmentImagesDialog
+        tripId={tripId}
+        segment={selectedSegment}
+        open={selectedSegment !== null}
+        onOpenChange={(open) => {
+          if (!open) setSelectedSegment(null)
+        }}
+      />
     </Card>
   )
 }

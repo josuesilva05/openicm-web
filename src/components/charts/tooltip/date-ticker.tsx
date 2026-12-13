@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  AnimatePresence,
   domAnimation,
   frameData,
   JSAnimation,
@@ -19,6 +20,7 @@ import {
   useLayoutEffect,
   useMemo,
   useRef,
+  useState,
 } from "react";
 import { cn } from "@/lib/utils";
 import {
@@ -347,7 +349,8 @@ const DateTickerCompact = memo(function DateTickerCompact({
   className,
   style,
   variant,
-}: DateTickerVariantProps) {
+  roll = true,
+}: DateTickerVariantProps & { roll?: boolean }) {
   const reduceMotion = useReducedMotion() === true;
   const label = labels[currentIndex] ?? labels[0] ?? "";
   const labelRef = useRef<HTMLSpanElement>(null);
@@ -355,21 +358,53 @@ const DateTickerCompact = memo(function DateTickerCompact({
   const width = useMotionValue(0);
   useLabelWidth(labelRef, boxRef, width, reduceMotion);
 
+  const [prevIndex, setPrevIndex] = useState(currentIndex);
+  const [direction, setDirection] = useState(1);
+  if (prevIndex !== currentIndex) {
+    setDirection(currentIndex > prevIndex ? 1 : -1);
+    setPrevIndex(currentIndex);
+  }
+
+  const shouldRoll = roll && !reduceMotion;
+
   return (
     <DateTickerSurface className={className} style={style} variant={variant}>
-      <m.div className="relative h-6" ref={boxRef} style={{ width }}>
-        <m.div
-          className="absolute top-0 left-1/2 flex h-6 items-center"
-          style={{ x: "-50%" }}
+      <m.div
+        className="relative h-6 overflow-hidden"
+        ref={boxRef}
+        style={{ width }}
+      >
+        {/* Persistent invisible sizer keeps useLabelWidth's ResizeObserver attached */}
+        <span
+          aria-hidden="true"
+          className="invisible inline-flex h-6 items-center whitespace-nowrap font-medium text-sm"
+          data-ticker-item
+          ref={labelRef}
         >
-          <span
-            className="whitespace-nowrap font-medium text-sm"
-            data-ticker-item
-            ref={labelRef}
+          {label}
+        </span>
+
+        <AnimatePresence custom={direction} initial={false}>
+          <m.span
+            animate="center"
+            className="absolute inset-0 flex h-6 items-center justify-center whitespace-nowrap font-medium text-sm"
+            custom={direction}
+            exit={shouldRoll ? "exit" : undefined}
+            initial={shouldRoll ? "enter" : false}
+            key={label}
+            transition={{
+              duration: shouldRoll ? 0.14 : 0,
+              ease: [0.2, 0, 0, 1],
+            }}
+            variants={{
+              enter: (dir: number) => ({ opacity: 0, y: dir * 12 }),
+              center: { opacity: 1, y: 0 },
+              exit: (dir: number) => ({ opacity: 0, y: dir * -12 }),
+            }}
           >
             {label}
-          </span>
-        </m.div>
+          </m.span>
+        </AnimatePresence>
       </m.div>
     </DateTickerSurface>
   );
@@ -518,21 +553,30 @@ export function DateTicker({
     return null;
   }
 
-  const Variant =
-    animation === "static" || labels.length > COMPACT_TICKER_THRESHOLD
-      ? DateTickerCompact
-      : DateTickerInner;
+  const useCompact =
+    animation === "static" || labels.length > COMPACT_TICKER_THRESHOLD;
 
   // Own feature scope: the ticker also renders outside chart roots.
   return (
     <LazyMotion features={domAnimation}>
-      <Variant
-        className={className}
-        currentIndex={currentIndex}
-        labels={labels}
-        style={style}
-        variant={variant}
-      />
+      {useCompact ? (
+        <DateTickerCompact
+          className={className}
+          currentIndex={currentIndex}
+          labels={labels}
+          roll={animation !== "static"}
+          style={style}
+          variant={variant}
+        />
+      ) : (
+        <DateTickerInner
+          className={className}
+          currentIndex={currentIndex}
+          labels={labels}
+          style={style}
+          variant={variant}
+        />
+      )}
     </LazyMotion>
   );
 }

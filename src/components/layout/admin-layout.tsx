@@ -3,9 +3,11 @@ import { Link, useRouterState } from '@tanstack/react-router'
 import {
   Bell,
   ChevronRight,
+  Image as ImageIcon,
   MoreHorizontal,
   PanelLeft,
   Plus,
+  Table2,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -13,6 +15,7 @@ import {
   SheetContent,
   SheetTitle,
 } from '@/components/ui/sheet'
+import { CreateTripDialog } from '@/features/viagens'
 import { cn } from '@/lib/utils'
 import { AdminSidebar } from './admin-sidebar'
 import { NAVIGATION } from './navigation-data'
@@ -36,9 +39,14 @@ interface AdminLayoutProps {
 export function AdminLayout({ children }: AdminLayoutProps) {
   const [isCollapsed, setIsCollapsed] = useState<boolean>(getInitialCollapsed)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [createTripOpen, setCreateTripOpen] = useState(false)
 
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
+  })
+  const searchView = useRouterState({
+    select: (state) =>
+      (state.location.search as { view?: string } | undefined)?.view,
   })
 
   const currentRouteMeta = useMemo(() => {
@@ -87,11 +95,17 @@ export function AdminLayout({ children }: AdminLayoutProps) {
 
   const isHome = pathname === '/'
   const isViagens = pathname.startsWith('/viagens')
+  const isAnnotationsRoute = /^\/viagens\/\d+\/anotacoes(?:\/|$)/.test(pathname)
   const tripDetailMatch = pathname.match(/^\/viagens\/(\d+)/)
   const tripDetailId = tripDetailMatch?.[1] ?? null
 
   return (
-    <div className="flex min-h-screen w-full bg-sidebar text-sidebar-foreground">
+    <div
+      className={cn(
+        'flex w-full bg-sidebar text-sidebar-foreground',
+        isAnnotationsRoute ? 'h-dvh overflow-hidden' : 'min-h-screen'
+      )}
+    >
       {/* Desktop collapsible sidebar */}
       <aside
         className={cn(
@@ -121,6 +135,11 @@ export function AdminLayout({ children }: AdminLayoutProps) {
         </SheetContent>
       </Sheet>
 
+      <CreateTripDialog
+        open={createTripOpen}
+        onOpenChange={setCreateTripOpen}
+      />
+
       {/* Main inset content */}
       <main className="flex min-w-0 flex-1 flex-col overflow-hidden bg-background text-foreground transition-[margin] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] lg:my-2 lg:mr-2 lg:rounded-xl lg:border lg:shadow-xs">
         {/* Top Bar: Breadcrumb + Global Actions */}
@@ -137,64 +156,120 @@ export function AdminLayout({ children }: AdminLayoutProps) {
               <PanelLeft />
             </Button>
 
-            <nav
-              aria-label="Breadcrumb"
-              className="flex min-w-0 items-center gap-1.5 text-sm"
-            >
-              {isHome ? (
-                <span
-                  aria-current="page"
-                  className="truncate font-medium text-foreground"
-                >
-                  Início
+            {isAnnotationsRoute ? (
+              <div className="flex min-w-0 flex-col leading-tight">
+                <span className="truncate text-sm font-semibold tracking-tight text-foreground">
+                  Anotações
                 </span>
-              ) : (
-                <>
-                  <Link
-                    to="/"
-                    className="text-muted-foreground transition-colors hover:text-foreground"
+                <span className="truncate text-xs text-muted-foreground tabular-nums">
+                  Viagem #{tripDetailId} · Revisão e marcação de detecções
+                </span>
+              </div>
+            ) : (
+              <nav
+                aria-label="Breadcrumb"
+                className="flex min-w-0 items-center gap-1.5 text-sm"
+              >
+                {isHome ? (
+                  <span
+                    aria-current="page"
+                    className="truncate font-medium text-foreground"
                   >
                     Início
-                  </Link>
-                  <ChevronRight
-                    aria-hidden="true"
-                    className="size-3.5 shrink-0 text-muted-foreground"
-                  />
-                  {tripDetailId ? (
-                    <>
-                      <Link
-                        to="/viagens"
-                        className="text-muted-foreground transition-colors hover:text-foreground"
-                      >
-                        {currentRouteMeta.label}
-                      </Link>
-                      <ChevronRight
-                        aria-hidden="true"
-                        className="size-3.5 shrink-0 text-muted-foreground"
-                      />
+                  </span>
+                ) : (
+                  <>
+                    <Link
+                      to="/"
+                      className="text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      Início
+                    </Link>
+                    <ChevronRight
+                      aria-hidden="true"
+                      className="size-3.5 shrink-0 text-muted-foreground"
+                    />
+                    {tripDetailId ? (
+                      <>
+                        <Link
+                          to="/viagens"
+                          className="text-muted-foreground transition-colors hover:text-foreground"
+                        >
+                          {currentRouteMeta.label}
+                        </Link>
+                        <ChevronRight
+                          aria-hidden="true"
+                          className="size-3.5 shrink-0 text-muted-foreground"
+                        />
+                        <span
+                          aria-current="page"
+                          className="truncate font-medium text-foreground tabular-nums"
+                        >
+                          Viagem #{tripDetailId}
+                        </span>
+                      </>
+                    ) : (
                       <span
                         aria-current="page"
-                        className="truncate font-medium text-foreground tabular-nums"
+                        className="truncate font-medium text-foreground"
                       >
-                        Viagem #{tripDetailId}
+                        {currentRouteMeta.label}
                       </span>
-                    </>
-                  ) : (
-                    <span
-                      aria-current="page"
-                      className="truncate font-medium text-foreground"
-                    >
-                      {currentRouteMeta.label}
-                    </span>
-                  )}
-                </>
-              )}
-            </nav>
+                    )}
+                  </>
+                )}
+              </nav>
+            )}
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5">
+            {isAnnotationsRoute && tripDetailId && (
+              <div
+                role="group"
+                aria-label="Modo de visualização"
+                className="inline-flex h-8 shrink-0 items-center divide-x divide-border overflow-hidden rounded-lg border border-border bg-transparent"
+              >
+                <Link
+                  to="/viagens/$tripId/anotacoes"
+                  params={{ tripId: tripDetailId }}
+                  search={{ view: 'viewer' }}
+                  aria-current={searchView !== 'table' ? 'page' : undefined}
+                  className={cn(
+                    'inline-flex h-full items-center justify-center gap-1.5 px-3 text-xs font-medium whitespace-nowrap transition-colors outline-none',
+                    searchView !== 'table'
+                      ? 'bg-muted text-foreground'
+                      : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
+                  )}
+                >
+                  <ImageIcon className="size-3.5" aria-hidden="true" />
+                  <span className="max-sm:sr-only">Visualizador</span>
+                </Link>
+                <Link
+                  to="/viagens/$tripId/anotacoes"
+                  params={{ tripId: tripDetailId }}
+                  search={{ view: 'table' }}
+                  aria-current={searchView === 'table' ? 'page' : undefined}
+                  className={cn(
+                    'inline-flex h-full items-center justify-center gap-1.5 px-3 text-xs font-medium whitespace-nowrap transition-colors outline-none',
+                    searchView === 'table'
+                      ? 'bg-muted text-foreground'
+                      : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
+                  )}
+                >
+                  <Table2 className="size-3.5" aria-hidden="true" />
+                  <span className="max-sm:sr-only">Tabela</span>
+                </Link>
+              </div>
+            )}
+
             {!tripDetailId && (
-              <Button type="button" size="sm">
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => {
+                  if (isViagens) setCreateTripOpen(true)
+                }}
+              >
                 <Plus aria-hidden="true" />
                 <span className="max-sm:sr-only">
                   {isViagens ? 'Nova viagem' : 'Novo registro'}

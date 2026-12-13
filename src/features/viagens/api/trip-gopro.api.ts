@@ -1,13 +1,17 @@
 import { api } from '@/lib/api'
 import { buildPaginationParams } from '@/lib/pagination'
 import type {
+  CreateTripPayload,
+  DealershipsResponse,
   Detection,
   FetchTripFilesParams,
   FetchTripsParams,
+  IcmSegmentDetails,
   TripGoPro,
   TripGoProResponse,
   TripIcmDetailSegment,
   TripIcmSegment,
+  UpdateTripPayload,
   UploadGoproFile,
   UploadGoproResponse,
 } from '../types'
@@ -35,6 +39,26 @@ export async function fetchTripById(id: number): Promise<TripGoPro> {
 
 export async function fetchTripIcm(tripId: number): Promise<TripIcmSegment[]> {
   const { data } = await api.get<TripIcmSegment[]>(`/icm/trip/${tripId}`)
+  return data
+}
+
+export async function fetchIcmSegmentById(
+  id: number
+): Promise<IcmSegmentDetails> {
+  const { data } = await api.get<IcmSegmentDetails>(`/icm/${id}`)
+  return data
+}
+
+export async function recalculateSegmentIcm(
+  tripId: number,
+  segmentIndex: number,
+  prob = 0.5
+): Promise<unknown> {
+  const { data } = await api.post<unknown>(
+    `/icm/trip/${tripId}/segment/${segmentIndex}/calculate-icm`,
+    {},
+    { params: { prob: String(prob) } }
+  )
   return data
 }
 
@@ -78,4 +102,33 @@ export async function retryUploadGopro(id: number): Promise<UploadGoproFile> {
     {}
   )
   return data
+}
+
+export async function fetchDealerships(
+  page = 1,
+  limit = 100
+): Promise<DealershipsResponse> {
+  const { data } = await api.get<DealershipsResponse>('/dealerships', {
+    params: { page: String(page), limit: String(limit) },
+  })
+  return data
+}
+
+export async function createTripGoPro(
+  payload: CreateTripPayload
+): Promise<TripGoPro> {
+  const { data } = await api.post<TripGoPro>('/trip-gopro', payload)
+  return data
+}
+
+export async function updateTripGoPro(
+  id: number,
+  payload: UpdateTripPayload
+): Promise<TripGoPro> {
+  const { data } = await api.patch<TripGoPro>(`/trip-gopro/${id}`, payload)
+  return data
+}
+
+export async function deleteTripGoPro(id: number): Promise<void> {
+  await api.delete(`/trip-gopro/${id}`)
 }

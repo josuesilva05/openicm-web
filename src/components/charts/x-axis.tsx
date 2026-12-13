@@ -97,15 +97,16 @@ const XAxisLabel = memo(function XAxisLabel({
 }: XAxisLabelProps) {
   return (
     <div
-      className="absolute"
+      className="absolute will-change-transform"
       style={{
-        left: x,
+        left: 0,
         bottom: 12,
         width: 0,
         display: "flex",
         justifyContent: "center",
+        transform: `translate3d(${x}px, 0, 0)`,
         transition: animatePosition
-          ? `left ${X_AXIS_POSITION_TWEEN_MS}ms cubic-bezier(${LINE_LOADING_PULSE_EASE.join(", ")})`
+          ? `transform ${X_AXIS_POSITION_TWEEN_MS}ms cubic-bezier(${LINE_LOADING_PULSE_EASE.join(", ")})`
           : undefined,
       }}
     >
@@ -114,7 +115,9 @@ const XAxisLabel = memo(function XAxisLabel({
         style={{
           opacity,
           color,
-          transition: "opacity 0.4s ease-in-out, color 0.2s ease-out",
+          willChange: "opacity",
+          transition:
+            "opacity 0.16s cubic-bezier(0.2, 0, 0, 1), color 0.16s ease-out",
         }}
       >
         {label}
@@ -715,7 +718,7 @@ const XAxisInner = memo(function XAxisInner({
                 )
               : undefined
           }
-          key={`${item.date.getTime()}-${item.x}`}
+          key={item.date.getTime()}
           label={item.label}
           opacity={
             effect === "fade"

@@ -1,5 +1,6 @@
 export { ViagensTable } from './components/viagens-table'
 export { TripDetailsPage } from './components/trip-details-page'
+export { CreateTripDialog, EditTripDialog } from './components/edit-trip-dialog'
 export { useTrips } from './hooks/use-trips'
 export {
   useRetryUploadFile,

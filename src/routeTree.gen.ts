@@ -14,6 +14,7 @@ import { Route as ViagensRouteRouteImport } from './routes/viagens/route'
 import { Route as AuthSignInRouteImport } from './routes/auth/sign-in'
 import { Route as ViagensIndexRouteImport } from './routes/viagens/index'
 import { Route as ViagensTripIdRouteImport } from './routes/viagens/$tripId'
+import { Route as ViagensTripIdAnotacoesRouteImport } from './routes/viagens/$tripId_.anotacoes'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,6 +41,11 @@ const ViagensTripIdRoute = ViagensTripIdRouteImport.update({
   path: '/$tripId',
   getParentRoute: () => ViagensRouteRoute,
 } as any)
+const ViagensTripIdAnotacoesRoute = ViagensTripIdAnotacoesRouteImport.update({
+  id: '/$tripId_/anotacoes',
+  path: '/$tripId/anotacoes',
+  getParentRoute: () => ViagensRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -47,12 +53,14 @@ export interface FileRoutesByFullPath {
   '/auth/sign-in': typeof AuthSignInRoute
   '/viagens/$tripId': typeof ViagensTripIdRoute
   '/viagens/': typeof ViagensIndexRoute
+  '/viagens/$tripId/anotacoes': typeof ViagensTripIdAnotacoesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth/sign-in': typeof AuthSignInRoute
   '/viagens/$tripId': typeof ViagensTripIdRoute
   '/viagens': typeof ViagensIndexRoute
+  '/viagens/$tripId/anotacoes': typeof ViagensTripIdAnotacoesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -61,13 +69,24 @@ export interface FileRoutesById {
   '/auth/sign-in': typeof AuthSignInRoute
   '/viagens/$tripId': typeof ViagensTripIdRoute
   '/viagens/': typeof ViagensIndexRoute
+  '/viagens/$tripId_/anotacoes': typeof ViagensTripIdAnotacoesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/viagens' | '/auth/sign-in' | '/viagens/$tripId' | '/viagens/'
+    | '/'
+    | '/viagens'
+    | '/auth/sign-in'
+    | '/viagens/$tripId'
+    | '/viagens/'
+    | '/viagens/$tripId/anotacoes'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth/sign-in' | '/viagens/$tripId' | '/viagens'
+  to:
+    | '/'
+    | '/auth/sign-in'
+    | '/viagens/$tripId'
+    | '/viagens'
+    | '/viagens/$tripId/anotacoes'
   id:
     | '__root__'
     | '/'
@@ -75,6 +94,7 @@ export interface FileRouteTypes {
     | '/auth/sign-in'
     | '/viagens/$tripId'
     | '/viagens/'
+    | '/viagens/$tripId_/anotacoes'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -120,17 +140,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ViagensTripIdRouteImport
       parentRoute: typeof ViagensRouteRoute
     }
+    '/viagens/$tripId_/anotacoes': {
+      id: '/viagens/$tripId_/anotacoes'
+      path: '/$tripId/anotacoes'
+      fullPath: '/viagens/$tripId/anotacoes'
+      preLoaderRoute: typeof ViagensTripIdAnotacoesRouteImport
+      parentRoute: typeof ViagensRouteRoute
+    }
   }
 }
 
 interface ViagensRouteRouteChildren {
   ViagensTripIdRoute: typeof ViagensTripIdRoute
   ViagensIndexRoute: typeof ViagensIndexRoute
+  ViagensTripIdAnotacoesRoute: typeof ViagensTripIdAnotacoesRoute
 }
 
 const ViagensRouteRouteChildren: ViagensRouteRouteChildren = {
   ViagensTripIdRoute: ViagensTripIdRoute,
   ViagensIndexRoute: ViagensIndexRoute,
+  ViagensTripIdAnotacoesRoute: ViagensTripIdAnotacoesRoute,
 }
 
 const ViagensRouteRouteWithChildren = ViagensRouteRoute._addFileChildren(

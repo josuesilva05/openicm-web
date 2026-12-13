@@ -480,6 +480,7 @@ export function TripDetailsPage({ tripId }: TripDetailsPageProps) {
 
               {/* Primary Chart Card (ICM / IP / IC profile) */}
               <TripIcmChart
+                tripId={tripId}
                 segments={icmSegments}
                 isLoading={icmQuery.isLoading}
                 isError={icmQuery.isError}

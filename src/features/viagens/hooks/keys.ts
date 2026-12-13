@@ -14,4 +14,5 @@ export const tripKeys = {
     [...tripKeys.detail(uid, tripId), 'detections'] as const,
   files: (uid: string, params: FetchTripFilesParams) =>
     [...tripKeys.detail(uid, params.tripId), 'files', params] as const,
+  dealerships: () => ['dealerships', 'list'] as const,
 }
