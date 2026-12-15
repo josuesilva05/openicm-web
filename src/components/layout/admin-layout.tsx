@@ -4,6 +4,7 @@ import {
   Bell,
   ChevronRight,
   Image as ImageIcon,
+  MapPin,
   MoreHorizontal,
   PanelLeft,
   Plus,
@@ -95,6 +96,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
 
   const isHome = pathname === '/'
   const isViagens = pathname.startsWith('/viagens')
+  const isPlacas = pathname.startsWith('/placas')
   const isAnnotationsRoute = /^\/viagens\/\d+\/anotacoes(?:\/|$)/.test(pathname)
   const tripDetailMatch = pathname.match(/^\/viagens\/(\d+)/)
   const tripDetailId = tripDetailMatch?.[1] ?? null
@@ -262,7 +264,44 @@ export function AdminLayout({ children }: AdminLayoutProps) {
               </div>
             )}
 
-            {!tripDetailId && (
+            {isPlacas && (
+              <div
+                role="group"
+                aria-label="Modo de visualização"
+                className="inline-flex h-8 shrink-0 items-center divide-x divide-border overflow-hidden rounded-lg border border-border bg-transparent"
+              >
+                <Link
+                  to="/placas/listagem"
+                  search={{ view: 'table' }}
+                  aria-current={searchView !== 'map' ? 'page' : undefined}
+                  className={cn(
+                    'inline-flex h-full items-center justify-center gap-1.5 px-3 text-xs font-medium whitespace-nowrap transition-colors outline-none',
+                    searchView !== 'map'
+                      ? 'bg-muted text-foreground'
+                      : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
+                  )}
+                >
+                  <Table2 className="size-3.5" aria-hidden="true" />
+                  <span className="max-sm:sr-only">Tabela</span>
+                </Link>
+                <Link
+                  to="/placas/listagem"
+                  search={{ view: 'map' }}
+                  aria-current={searchView === 'map' ? 'page' : undefined}
+                  className={cn(
+                    'inline-flex h-full items-center justify-center gap-1.5 px-3 text-xs font-medium whitespace-nowrap transition-colors outline-none',
+                    searchView === 'map'
+                      ? 'bg-muted text-foreground'
+                      : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
+                  )}
+                >
+                  <MapPin className="size-3.5" aria-hidden="true" />
+                  <span className="max-sm:sr-only">Mapa</span>
+                </Link>
+              </div>
+            )}
+
+            {!tripDetailId && !isPlacas && (
               <Button
                 type="button"
                 size="sm"
@@ -277,7 +316,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
               </Button>
             )}
 
-            {!isViagens && (
+            {!isViagens && !isPlacas && (
               <>
                 <Button
                   type="button"

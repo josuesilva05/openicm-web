@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ViagensRouteRouteImport } from './routes/viagens/route'
 import { Route as AuthSignInRouteImport } from './routes/auth/sign-in'
+import { Route as PlacasIndexRouteImport } from './routes/placas/index'
+import { Route as PlacasListagemRouteImport } from './routes/placas/listagem'
 import { Route as ViagensIndexRouteImport } from './routes/viagens/index'
 import { Route as ViagensTripIdRouteImport } from './routes/viagens/$tripId'
 import { Route as ViagensTripIdAnotacoesRouteImport } from './routes/viagens/$tripId_.anotacoes'
@@ -29,6 +31,16 @@ const ViagensRouteRoute = ViagensRouteRouteImport.update({
 const AuthSignInRoute = AuthSignInRouteImport.update({
   id: '/auth/sign-in',
   path: '/auth/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlacasIndexRoute = PlacasIndexRouteImport.update({
+  id: '/placas/',
+  path: '/placas/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlacasListagemRoute = PlacasListagemRouteImport.update({
+  id: '/placas/listagem',
+  path: '/placas/listagem',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ViagensIndexRoute = ViagensIndexRouteImport.update({
@@ -51,14 +63,18 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/viagens': typeof ViagensRouteRouteWithChildren
   '/auth/sign-in': typeof AuthSignInRoute
+  '/placas/listagem': typeof PlacasListagemRoute
   '/viagens/$tripId': typeof ViagensTripIdRoute
+  '/placas/': typeof PlacasIndexRoute
   '/viagens/': typeof ViagensIndexRoute
   '/viagens/$tripId/anotacoes': typeof ViagensTripIdAnotacoesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth/sign-in': typeof AuthSignInRoute
+  '/placas/listagem': typeof PlacasListagemRoute
   '/viagens/$tripId': typeof ViagensTripIdRoute
+  '/placas': typeof PlacasIndexRoute
   '/viagens': typeof ViagensIndexRoute
   '/viagens/$tripId/anotacoes': typeof ViagensTripIdAnotacoesRoute
 }
@@ -67,7 +83,9 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/viagens': typeof ViagensRouteRouteWithChildren
   '/auth/sign-in': typeof AuthSignInRoute
+  '/placas/listagem': typeof PlacasListagemRoute
   '/viagens/$tripId': typeof ViagensTripIdRoute
+  '/placas/': typeof PlacasIndexRoute
   '/viagens/': typeof ViagensIndexRoute
   '/viagens/$tripId_/anotacoes': typeof ViagensTripIdAnotacoesRoute
 }
@@ -77,14 +95,18 @@ export interface FileRouteTypes {
     | '/'
     | '/viagens'
     | '/auth/sign-in'
+    | '/placas/listagem'
     | '/viagens/$tripId'
+    | '/placas/'
     | '/viagens/'
     | '/viagens/$tripId/anotacoes'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth/sign-in'
+    | '/placas/listagem'
     | '/viagens/$tripId'
+    | '/placas'
     | '/viagens'
     | '/viagens/$tripId/anotacoes'
   id:
@@ -92,7 +114,9 @@ export interface FileRouteTypes {
     | '/'
     | '/viagens'
     | '/auth/sign-in'
+    | '/placas/listagem'
     | '/viagens/$tripId'
+    | '/placas/'
     | '/viagens/'
     | '/viagens/$tripId_/anotacoes'
   fileRoutesById: FileRoutesById
@@ -101,6 +125,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ViagensRouteRoute: typeof ViagensRouteRouteWithChildren
   AuthSignInRoute: typeof AuthSignInRoute
+  PlacasListagemRoute: typeof PlacasListagemRoute
+  PlacasIndexRoute: typeof PlacasIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -124,6 +150,20 @@ declare module '@tanstack/react-router' {
       path: '/auth/sign-in'
       fullPath: '/auth/sign-in'
       preLoaderRoute: typeof AuthSignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/placas/': {
+      id: '/placas/'
+      path: '/placas'
+      fullPath: '/placas/'
+      preLoaderRoute: typeof PlacasIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/placas/listagem': {
+      id: '/placas/listagem'
+      path: '/placas/listagem'
+      fullPath: '/placas/listagem'
+      preLoaderRoute: typeof PlacasListagemRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/viagens/': {
@@ -170,6 +210,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ViagensRouteRoute: ViagensRouteRouteWithChildren,
   AuthSignInRoute: AuthSignInRoute,
+  PlacasListagemRoute: PlacasListagemRoute,
+  PlacasIndexRoute: PlacasIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
